@@ -1,0 +1,183 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+
+  --color-paper: #fbfaf4;
+  --color-cream: #f8f3d2;
+  --color-sage: #d7d09e;
+  --color-sage-deep: #b9b07a;
+  --color-forest: #3b4c32;
+  --color-forest-deep: #2a3623;
+  --color-ink: #2a2f24;
+  --color-ink-soft: #5c6352;
+
+  --breakpoint-nav: 72rem;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+:root {
+  --nav-h: 64px;
+  --gutter: clamp(16px, 2.2vw, 32px);
+  /* One frame = the screen below the nav. Every section after the hero is exactly one frame. */
+  --frame: calc(100svh - var(--nav-h));
+  --frame-y: clamp(16px, 3.6svh, 48px);
+}
+@media (min-width: 1024px) {
+  :root { --nav-h: 76px; }
+}
+
+html {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+body {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 17px;
+  line-height: 1.55;
+  overflow-x: clip;
+}
+
+section[id] { scroll-margin-top: var(--nav-h); }
+
+::selection { background: var(--color-sage); color: var(--color-ink); }
+
+:focus-visible {
+  outline: 2px solid var(--color-sage-deep);
+  outline-offset: 3px;
+}
+
+@layer components {
+/* A section that fills exactly one frame; its pictures flex to take up the rest. */
+.frame {
+  display: flex;
+  flex-direction: column;
+  min-height: var(--frame);
+  padding-block: var(--frame-y);
+}
+@media (min-width: 768px) and (min-height: 560px) {
+  .frame { height: var(--frame); }
+}
+
+/* The logo's own lettering: Poppins Medium, uppercase, very wide tracking. */
+.wordmark {
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.32em;
+  line-height: 1;
+  white-space: nowrap;
+}
+.display {
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  line-height: 1.04;
+  text-wrap: balance;
+}
+
+.shell { padding-inline: var(--gutter); }
+
+/* Buttons: square, flat, one fill. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  height: 52px;
+  padding-inline: 26px;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  transition: background-color 0.35s var(--ease-out-expo), color 0.35s var(--ease-out-expo), transform 0.2s ease;
+  will-change: transform;
+}
+.btn:active { transform: scale(0.97); }
+.btn-forest { background: var(--color-forest); color: var(--color-paper); }
+.btn-forest:hover { background: var(--color-forest-deep); }
+.btn-sage { background: var(--color-sage); color: var(--color-forest-deep); }
+.btn-sage:hover { background: var(--color-paper); }
+.btn .arrow { transition: transform 0.35s var(--ease-out-expo); }
+.btn:hover .arrow { transform: translateX(4px); }
+
+.link-line { position: relative; }
+.link-line::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -3px;
+  height: 2px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.45s var(--ease-out-expo);
+}
+.link-line:hover::after, .link-line:focus-visible::after { transform: scaleX(1); transform-origin: left; }
+
+/* Rolling label: the word slides up and its twin follows from below. */
+.roll { position: relative; display: inline-flex; overflow: hidden; line-height: 1.25; }
+.roll > span { display: block; transition: transform 0.55s var(--ease-out-expo); }
+.roll > span + span { position: absolute; transform: translateY(100%); }
+.roll-host { position: relative; }
+.roll-host:hover .roll > span, .roll-host:focus-visible .roll > span { transform: translateY(-100%); }
+.roll-host:hover .roll > span + span, .roll-host:focus-visible .roll > span + span { transform: translateY(0); }
+
+/* Neutral scrim under text on photographs — the only gradient allowed. */
+.scrim-bottom { /* taste-skill-ignore: scrim under text */ background: linear-gradient(to top, rgb(20 24 16 / 0.72), rgb(20 24 16 / 0.28) 45%, rgb(20 24 16 / 0) 75%); }
+.scrim-top { /* taste-skill-ignore: scrim under text */ background: linear-gradient(to bottom, rgb(20 24 16 / 0.45), rgb(20 24 16 / 0)); }
+
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Type scale: five steps, sized by width and by frame height (the fitted wordmarks are the exceptions). */
+.t-display { font-size: clamp(28px, min(4.6vw, 7.6svh), 72px); }
+.t-heading { font-size: clamp(21px, min(2.5vw, 4.4svh), 36px); line-height: 1.2; }
+.t-lead { font-size: clamp(17px, min(1.45vw, 2.6svh), 20px); line-height: 1.5; }
+.t-body { font-size: clamp(16px, min(1.2vw, 2.2svh), 17px); line-height: 1.55; }
+.t-small { font-size: clamp(13px, min(1.05vw, 1.9svh), 15px); line-height: 1.5; }
+@media (max-width: 767px) {
+  .t-body { font-size: 16px; }
+  .t-small { font-size: 14px; }
+}
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@keyframes kenburns { from { transform: scale(1); } to { transform: scale(1.1); } }
+@keyframes progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes sway { from { transform: rotate(-2.5deg); } to { transform: rotate(2.5deg); } }
+
+/* Footer: the terraces fade into the forest ground; columns get even gutters. */
+.ft-fade { /* taste-skill-ignore: scrim fading the photograph into the ground */ background: linear-gradient(to bottom, rgb(42 54 35 / 0) 0%, rgb(42 54 35 / 0.55) 28%, rgb(42 54 35 / 0.96) 52%, #2a3623 70%); }
+@media (min-width: 768px) {
+  .ft-cols > * { padding-inline: clamp(16px, 2vw, 32px); }
+  .ft-cols > *:first-child { padding-left: 0; }
+}
+
+/* Hold the hero closed until the shutter opens (script present, motion allowed). */
+@media (prefers-reduced-motion: no-preference) {
+  html.js .hero-shutter { clip-path: inset(100% 0% 0% 0%); }
+  html.js .hero-letter { transform: translateY(110%); }
+  html.js .hero-rise { opacity: 0; }
+  html.js [data-split] .split-word { transform: translateY(110%); }
+}
+
+/* The opening curtain shows once per visit. */
+html.th-seen .preloader { display: none; }
+@media (prefers-reduced-motion: reduce) { .preloader { display: none; } }
